@@ -4,6 +4,8 @@
 #include "Mesh.h"
 #include "glm/ext.hpp"
 #include "Shader.h"
+#include <chrono>
+#include <iostream>
 
 
 Application::Application() {
@@ -34,8 +36,8 @@ int Application::Initialize(std::string appName) {
 
 	aie::ShaderProgram* shader = new aie::ShaderProgram();
 
-	shader->loadShader(aie::eShaderStage::VERTEX, "../bin/shaders/Simple.vert");
-	shader->loadShader(aie::eShaderStage::FRAGMENT, "../bin/shaders/Simple.frag");
+	shader->loadShader(aie::eShaderStage::VERTEX, "../bin/shaders/Phong.vert");
+	shader->loadShader(aie::eShaderStage::FRAGMENT, "../bin/shaders/Phong.frag");
 
 	if (shader->link() == false) {
 		initCode = -5;
@@ -43,29 +45,76 @@ int Application::Initialize(std::string appName) {
 
 	m_renderer->AddShader(shader);
 
-	Mesh* mesh = new Mesh();
-	mesh->InitializeQuad();
 
-	glm::mat4 quadTransform = {
-		10, 0, 0, 0,
-		0, 10, 0, 0,
-		0, 0, 10, 0,
+	Mesh* mesh = new Mesh();
+	mesh->InitializeFromFile("../bin/stanford/bunny.obj");
+	mesh->LoadMaterial("../bin/stanford/bunny.mtl");
+
+	glm::mat4 bunnyTransform = {
+		1, 0, 0, 0,
+		0, 1, 0, 0,
+		0, 0, 1, 0,
 		0, 0, 0, 1
 	};
 
-	mesh->SetTransform(quadTransform);
+	mesh->SetTransform(bunnyTransform);
 
 	m_renderer->AddMesh(mesh, 0);
+
+	m_renderer->SetLightDirection(glm::normalize(glm::vec3(-1, 0, 0)));
 
 	return initCode;
 }
 
 int Application::Run() {
 
-	while (!m_window->ShouldClose()) {
-		m_window->Update();
+	float lastSystemTime = m_window->GetTime();
 	
-		m_renderer->Update();
+
+	while (!m_window->ShouldClose()) {
+		float deltaTime = m_window->GetTime() - lastSystemTime;
+
+		m_window->Update();
+
+		m_mousePos = m_window->GetMousePos();
+
+		//handle input
+		glm::vec3 translation = { 0,0,0 };
+
+		float speed = deltaTime * 10;
+
+		if (m_window->IsKeyDown(KEY_W)) {
+			translation.z += speed;
+		}
+		if (m_window->IsKeyDown(KEY_S)) {
+			translation.z -= speed;
+		}
+		if (m_window->IsKeyDown(KEY_A)) {
+			translation.x -= speed;
+		}
+		if (m_window->IsKeyDown(KEY_D)) {
+			translation.x += speed;
+		}
+		if (m_window->IsKeyDown(KEY_X)) {
+			translation.y += speed;
+		}
+		if (m_window->IsKeyDown(KEY_Z)) {
+			translation.y -= speed;
+		}
+		m_renderer->TranslateCamera(translation);
+		
+		if (m_window->IsMouseButtonDown(MOUSE_BUTTON_RIGHT)) {
+
+			glm::vec2 mouseDelta = m_mousePos - m_lastMousePos;
+
+			m_renderer->RotateCamera(-(speed * mouseDelta.y), speed * mouseDelta.x);
+		}
+		
+
+		m_renderer->Update(deltaTime);
+
+		m_lastMousePos = m_mousePos;
+		lastSystemTime += deltaTime;
 	}
 	return 0;
 }

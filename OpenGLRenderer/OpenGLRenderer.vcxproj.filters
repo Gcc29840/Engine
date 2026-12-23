@@ -76,5 +76,11 @@
     <None Include="..\bin\shaders\Simple.vert">
       <Filter>Source Files\Shaders</Filter>
     </None>
+    <None Include="..\bin\shaders\Phong.frag">
+      <Filter>Source Files\Shaders</Filter>
+    </None>
+    <None Include="..\bin\shaders\Phong.vert">
+      <Filter>Source Files\Shaders</Filter>
+    </None>
   </ItemGroup>
 </Project>

@@ -35,11 +35,41 @@ namespace GraphicsEngine {
 	}
 
 	void Window::Terminate() {
+		glfwTerminate();
+	}
 
+	bool Window::IsKeyDown(int key) {
+
+		if (glfwGetKey(m_window, key) == GLFW_PRESS) {
+			return true;
+		}
+		return false;
+	}
+
+	bool Window::IsMouseButtonDown(int mouseButton) {
+		if (glfwGetMouseButton(m_window, mouseButton) == GLFW_PRESS) {
+			return true;
+		}
+		return false;
+	}
+
+	glm::vec2 Window::GetMousePos() {
+		double xPos;
+		double yPos;
+
+		glfwGetCursorPos(m_window, &xPos, &yPos);
+
+		glm::vec2 mousePos(xPos, yPos);
+
+		return mousePos;
 	}
 	
 	bool Window::ShouldClose() {
 		return glfwWindowShouldClose(m_window) || glfwGetKey(m_window, GLFW_KEY_ESCAPE) ==	GLFW_PRESS;
+	}
+
+	float Window::GetTime() {
+		return glfwGetTime();
 	}
 
 }

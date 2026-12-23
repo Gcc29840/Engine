@@ -1,6 +1,8 @@
 #pragma once
 #include "glm/glm.hpp"
 
+namespace aie { class ShaderProgram; }
+
 namespace GraphicsEngine {
 
 	class __declspec(dllexport) Mesh {
@@ -16,8 +18,13 @@ namespace GraphicsEngine {
 		virtual ~Mesh();
 
 		void InitializeQuad();
+		void Initialize(unsigned int vertexCount, const Vertex* vertices, unsigned int indexCount = 0, unsigned int* indices = nullptr);
+		void InitializeFromFile(const char* filename);
 
 		virtual void Draw();
+
+		void LoadMaterial(const char* fileName);
+		void ApplyMaterial(aie::ShaderProgram* shader);
 
 		void SetTransform(const glm::mat4& transform);
 		glm::mat4 GetTransform()const;
@@ -28,6 +35,11 @@ namespace GraphicsEngine {
 		unsigned int m_vao;
 		unsigned int m_vbo;
 		unsigned int m_ibo;
+
+		glm::vec3 m_Ka;
+		glm::vec3 m_Kd;
+		glm::vec3 m_Ks;
+		float m_specularPower;
 
 		glm::mat4 m_transform;
 	};

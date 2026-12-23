@@ -26,10 +26,15 @@ public:
 
 	void Terminate();
 
+	glm::vec2 GetMouseDelta() { return m_mousePos - m_lastMousePos; }
+
 private:
 	std::string m_name;
 
 	Window* m_window;
 	Renderer* m_renderer;
+
+	glm::vec2 m_mousePos;
+	glm::vec2 m_lastMousePos;
 };
 
